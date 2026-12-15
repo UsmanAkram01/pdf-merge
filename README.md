@@ -16,6 +16,42 @@ and exports it without re-rendering the source pages.
 
 The app works offline and runs no local server.
 
+## Use cases
+
+- **Lab manuals:** combine separate lab reports into one PDF, with a title page, rubrics and mark tables in between.
+- **Assignments and portfolios:** put PDFs, scans and screenshots into one file with bookmarks and page numbers.
+- **Documents that keep growing:** save the project, add or replace a file later, and export again.
+- **Private documents:** merge files without uploading them to a website.
+
+## Limitations in v0.1.0
+
+**What it doesn't do**
+- It runs on Windows only.
+- It can't edit the text or images on a page, and has no OCR or text search.
+- It doesn't open Word files. Save them as PDF in Word first.
+- It doesn't reduce file size.
+- It has no automatic updates.
+
+**What to know before exporting**
+- Exports are not password-protected, even when a source PDF was. The app asks for the password to open a locked PDF.
+- Digital signatures in source PDFs won't stay valid in the merged file.
+- Links to pages you left out are removed.
+- The check after export covers copied PDF pages only, not images, blank pages or the contents page. It compares how
+  pages look at 72 dpi, their text and their internal links, so very small visual differences could be missed.
+- The contents page supports Western European characters only. Others, such as Urdu, print as "?". Each manual can
+  have one contents page.
+- Projects store file paths, not copies. If you move or rename a source file, you need to locate it again.
+
+**Not tested yet**
+- PCs other than the one it was built on.
+- Real password-protected PDFs (only small generated ones) and documents over 200 pages.
+
+## Download
+
+Get the zip from the [latest release](https://github.com/UsmanAkram01/pdf-merge/releases/latest), extract all of it,
+and run `PDF Merge.exe`. Python is not needed. Windows may show a SmartScreen warning because the app is unsigned:
+choose **More info**, then **Run anyway**.
+
 ## Run from source
 
 Needs Windows, Python 3.15 and the Microsoft Edge WebView2 runtime.
