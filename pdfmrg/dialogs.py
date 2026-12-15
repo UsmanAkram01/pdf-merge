@@ -69,6 +69,6 @@ def open_project() -> str | None:
 def save_file(default_name: str, ext: str) -> str | None:
     label = {"pdf": "PDF", "pdfmrg.json": "PDF Merge project"}.get(ext, ext)
     if _window is not None:
-        return _one(_window.create_file_dialog(30, save_filename=f"{default_name}.{ext}",
+        return _one(_window.create_file_dialog(30, save_filename=f"{default_name}.{ext}" if default_name else "",
                                                file_types=(f"{label} (*.{ext})",)))
     return _one(_run("save", {"title": "Save as", "name": default_name, "ext": "." + ext, "label": label}))

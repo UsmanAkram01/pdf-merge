@@ -7,6 +7,8 @@ import shutil
 import subprocess
 import sys
 
+import make_notices
+
 PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAME = "PDF Merge"
 # Not used by the app; some get pulled in by optional imports and would only make the folder bigger.
@@ -20,6 +22,23 @@ def inside_project(path: str) -> str:
     if os.path.dirname(full) != os.path.realpath(PROJ):
         raise SystemExit(f"refusing to delete {full}: not a folder directly inside the project")
     return full
+
+
+def bundled_modules(app_dir: str) -> set[str]:
+    """Top-level modules inside the built app: packed in the exe, plus the folders beside it."""
+    from PyInstaller.archive.readers import CArchiveReader
+    arc = CArchiveReader(os.path.join(app_dir, NAME + ".exe"))
+    found = {m.split(".")[0] for n in arc.toc if n.endswith(".pyz") for m in arc.open_embedded_archive(n).toc}
+    inner = os.path.join(app_dir, "_internal")
+    return found | {d for d in os.listdir(inner) if os.path.isdir(os.path.join(inner, d)) and "." not in d}
+
+
+def add_licences(app_dir: str) -> None:
+    missing = make_notices.uncovered(bundled_modules(app_dir))
+    if missing:
+        raise SystemExit(f"no licence notice for: {', '.join(missing)} (add them to tools/make_notices.py)")
+    shutil.copyfile(os.path.join(PROJ, "LICENSE"), os.path.join(app_dir, "LICENSE.txt"))
+    make_notices.write(os.path.join(app_dir, "THIRD-PARTY-LICENSES.txt"))
 
 
 def main() -> int:
@@ -55,6 +74,7 @@ def main() -> int:
     if r.returncode != 0:
         return r.returncode
     exe = os.path.join(PROJ, "dist", NAME, NAME + ".exe")
+    add_licences(os.path.dirname(exe))
     size = sum(os.path.getsize(os.path.join(dp, f)) for dp, _, fs in os.walk(os.path.dirname(exe)) for f in fs)
     print(f"\nBuilt {exe}\nFolder size: {size / 1e6:.0f} MB")
     return 0

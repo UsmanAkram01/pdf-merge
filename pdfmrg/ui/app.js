@@ -162,7 +162,7 @@ function render() {
   const items = itemsById();
   const status = statusById();
   if (document.activeElement !== $("projName")) $("projName").value = S.project.name;
-  document.title = `${S.project.name} · PDF Merge`;
+  document.title = S.project.name ? `${S.project.name} · PDF Merge` : "PDF Merge";
 
   // files list, in order of first appearance in the manual, then unused items
   const order = [];
@@ -221,7 +221,7 @@ function render() {
   pages.forEach((r, pos) => {
     const it = items[r.item_id];
     if (r.item_id !== prevItem) {
-      // chapter divider: "Lab 4 - Oracle Indexes · 8 pages" for each run of one file's pages
+      // chapter divider: "Report · 8 pages" for each run of one file's pages
       let n = 0;
       for (let k = pos; k < pages.length && pages[k].item_id === r.item_id; k++) n++;
       const sec = el("div", "section");
@@ -591,7 +591,7 @@ function ovUrl(n, w) {
 
 function renderOverview() {
   $("ovInfo").textContent = ov.pages
-    ? `The finished manual, exactly as Export will write it · ${ov.pages} page${ov.pages === 1 ? "" : "s"}`
+    ? `The finished document, exactly as Export will write it · ${ov.pages} page${ov.pages === 1 ? "" : "s"}`
     : "";
   $("ovEmpty").hidden = ov.pages > 0;
   const box = $("ovPages");

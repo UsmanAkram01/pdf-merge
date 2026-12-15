@@ -1,6 +1,7 @@
 """Build the merged manual. Source pages are copied object-for-object (insert_pdf), never redrawn."""
 import os
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import pymupdf
 
@@ -143,7 +144,7 @@ def export(project: Project, target: str, passwords: dict[str, str], check: bool
     result = ExportResult(path=target, page_count=doc.page_count, warnings=warnings)
     try:
         _finish(project, doc, srcs, result)
-        doc.set_metadata({**doc.metadata, "title": project.name, "producer": "ToolDeck PDF Merge"})
+        doc.set_metadata({**doc.metadata, "title": project.name or Path(target).stem, "producer": "ToolDeck PDF Merge"})
         doc.save(tmp, **SAVE_OPTIONS)
         doc.close()
         if check:

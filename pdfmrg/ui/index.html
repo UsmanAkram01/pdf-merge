@@ -25,7 +25,7 @@
   <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v12 M7 10l5 5 5-5 M4 17v4h16v-4"/></symbol>
 </svg>
 <header class="toolbar">
-  <input id="projName" class="proj-name" maxlength="200" title="Project name (also the PDF title)">
+  <input id="projName" class="proj-name" maxlength="200" placeholder="Project name (optional)" title="Project name (also the PDF title)">
   <div class="group" data-label="Project">
     <button data-act="new"><svg class="ic"><use href="#i-new"/></svg><span>New</span></button><button data-act="open"><svg class="ic"><use href="#i-open"/></svg><span>Open</span></button><button data-act="save" title="Ctrl+S"><svg class="ic"><use href="#i-save"/></svg><span>Save</span></button><button data-act="saveas"><svg class="ic"><use href="#i-saveas"/></svg><span>Save as</span></button>
   </div>
@@ -58,14 +58,14 @@
   <aside class="files">
     <h2>Files <span class="hint">(bookmark names)</span></h2>
     <ol id="items"></ol>
-    <p id="itemsEmpty" class="empty">No files yet. Click <b>+ Add files</b> to add your lab PDFs and the pages you saved from Word.</p>
+    <p id="itemsEmpty" class="empty">No files yet. Click <b>+ Add files</b> to add PDFs and images. Save Word files as PDF first.</p>
   </aside>
   <section class="pages">
     <div class="pages-head"><span id="pageCount"></span><span class="hint">Click to select · Ctrl/Shift for more · drag to move · double-click to preview</span></div>
     <div id="grid" class="grid"></div>
     <div id="gridEmpty" class="dropzone" data-act-zone="add">
       <svg class="ic big"><use href="#i-add"/></svg>
-      <b>Drop your lab PDFs here</b>
+      <b>Drop your PDFs here</b>
       <span>or click to choose files · pages you made in Word: save them as PDF first</span>
     </div>
   </section>
@@ -73,7 +73,7 @@
 
 <main id="overviewView" class="overview" hidden>
   <div class="ov-head">
-    <span id="ovInfo">The finished manual, exactly as Export will write it.</span>
+    <span id="ovInfo">The finished document, exactly as Export will write it.</span>
     <button id="ovRefresh">Refresh</button>
   </div>
   <div id="ovPages" class="ov-pages"></div>

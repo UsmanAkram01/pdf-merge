@@ -59,7 +59,7 @@ class PageNumberSettings:
 
 @dataclass
 class Project:
-    name: str = "Lab Manual"
+    name: str = ""   # empty until the user names it
     items: dict[str, Item] = field(default_factory=dict)
     pages: list[PageRef] = field(default_factory=list)
     page_numbers: PageNumberSettings = field(default_factory=PageNumberSettings)
@@ -170,6 +170,7 @@ class Project:
         return {
             "format": FORMAT,
             "name": self.name,
+            "unnamed_default": "",   # since 0.1.1; before, every new project was called "Lab Manual"
             "items": [asdict(i) for i in self.items.values()],
             "pages": [asdict(r) for r in self.pages],
             "page_numbers": asdict(self.page_numbers),
@@ -185,5 +186,8 @@ class Project:
             items[it.id] = it
         pages = [PageRef(r["item_id"], int(r["index"]), int(r.get("rotation", 0)) % 360)
                  for r in d.get("pages", []) if r.get("item_id") in items]
-        return cls(name=str(d.get("name", "Lab Manual")), items=items, pages=pages,
+        name = str(d.get("name", ""))
+        if name == "Lab Manual" and "unnamed_default" not in d:
+            name = ""   # the old default, not a name the user chose
+        return cls(name=name, items=items, pages=pages,
                    page_numbers=PageNumberSettings.from_dict(d.get("page_numbers", {})))

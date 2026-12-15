@@ -151,7 +151,7 @@ class AppState:
         at = max(0, min(at, len(p.pages)))
         used = {r.item_id for r in p.pages}
         if any(it.kind == "toc" and it.id in used for it in p.items.values()):
-            raise ApiError(409, "This manual already has a contents page. Drag it to move it.")
+            raise ApiError(409, "This project already has a contents page. Drag it to move it.")
         leftovers = [i for i, it in p.items.items() if it.kind == "toc"]
         p.add_item(contents_item(self._neighbour_size(at)), at)   # one undo step for both
         for i in leftovers:
@@ -160,7 +160,7 @@ class AppState:
         return {"ok": True}
 
     def _neighbour_size(self, at: int) -> tuple[float, float]:
-        """Size of the page next to position at (so an added page matches the labs), else A4."""
+        """Size of the page next to position at (so an added page matches the files around it), else A4."""
         size = (pymupdf.paper_rect("a4").width, pymupdf.paper_rect("a4").height)
         neighbour = at - 1 if at > 0 else (0 if self.project.pages else None)
         if neighbour is not None:
@@ -195,7 +195,7 @@ class AppState:
                 p.set_bookmark(item(), b["on"])
             elif name == "rename_project":
                 p._edit()
-                p.name = _str(b.get("name"), 200).strip() or "Lab Manual"
+                p.name = _str(b.get("name"), 200).strip()
             elif name == "undo":
                 p.undo()
             elif name == "redo":
@@ -289,13 +289,21 @@ class AppState:
         self.autosave()
         return {"ok": True}
 
+    @staticmethod
+    def _unused(path: str) -> str:
+        """For a name the app completed itself: Windows only asked about replacing the name as it was typed."""
+        if os.path.exists(path):
+            raise ApiError(409, f"{os.path.basename(path)} already exists. Choose another name, "
+                                "or pick that file in the list to replace it.")
+        return path
+
     def project_save(self, path: str | None, ask: bool) -> dict:
         if ask or not self.project_path:
             path = path or dialogs.save_file(self.project.name, "pdfmrg.json")
             if not path:
                 return {"cancelled": True}
             if not path.lower().endswith(".pdfmrg.json"):
-                path = re.sub(r"\.json$", "", path, flags=re.I) + ".pdfmrg.json"
+                path = self._unused(re.sub(r"\.json$", "", path, flags=re.I) + ".pdfmrg.json")
             self.project_path = path
         projectfile.save(self.project, self.project_path)
         self._remember(self.project_path)
@@ -307,7 +315,7 @@ class AppState:
         if not path:
             return {"cancelled": True}
         if not path.lower().endswith(".pdf"):
-            path += ".pdf"
+            path = self._unused(path + ".pdf")
         try:
             res = export(self.project, path, self.passwords)
         except ExportBlocked as e:

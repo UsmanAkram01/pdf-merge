@@ -1,7 +1,8 @@
 # PDF Merge
 
-An offline Windows app that arranges several PDFs, images and blank pages into one document, such as a lab manual,
-and exports it without re-rendering the source pages.
+An offline Windows app that arranges several PDFs, images and blank pages into one document
+and exports it without re-rendering the source pages. It also works for reordering, rotating or deleting the pages of a
+single PDF.
 
 > **Note:** PDF Merge can't edit the content of a PDF yet. You can arrange, rotate, delete and add pages, but you can't
 > change the text or images on them. Content editing may come in a later version.
@@ -21,12 +22,14 @@ The app works offline and runs no local server.
 
 ## Use cases
 
-- **Lab manuals:** combine separate lab reports into one PDF, with a title page, rubrics and mark tables in between.
-- **Assignments and portfolios:** put PDFs, scans and screenshots into one file with bookmarks and page numbers.
+- **Merging PDFs:** combine any set of PDFs and images into one file.
+- **Tidying one PDF:** reorder, rotate or delete its pages.
+- **Reports and manuals:** join separate parts with a title page, contents page, bookmarks and page numbers.
+- **Assignments and portfolios:** put PDFs, scans and screenshots into one file.
 - **Documents that keep growing:** save the project, add or replace a file later, and export again.
 - **Private documents:** merge files without uploading them to a website.
 
-## Limitations in v0.1.0
+## Limitations in v0.1.1
 
 **What it doesn't do**
 - It runs on Windows only.
@@ -42,8 +45,8 @@ The app works offline and runs no local server.
 - Links to pages you left out are removed.
 - The check after export covers copied PDF pages only, not images, blank pages or the contents page. It compares how
   pages look at 72 dpi, their text and their internal links, so very small visual differences could be missed.
-- The contents page supports Western European characters only. Others, such as Urdu, print as "?". Each manual can
-  have one contents page.
+- The contents page supports Western European characters only. Others, such as Urdu, print as "?". Each project
+  can have one contents page.
 - Projects store file paths, not copies. If you move or rename a source file, you need to locate it again.
 
 **Not tested yet**
@@ -91,5 +94,5 @@ PDF Merge is licensed under the [GNU Affero General Public License v3.0](LICENSE
 you share it or a changed version, include the source code under the same licence. It comes with no warranty.
 
 It uses [PyMuPDF](https://github.com/pymupdf/PyMuPDF), which is also AGPL-3.0. Notices for the other bundled software are
-in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt). PDFs you make with the app are yours: this licence doesn't
+in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt). The Windows download includes both files. PDFs you make with the app are yours: this licence doesn't
 apply to them.
