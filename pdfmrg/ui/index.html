@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'">
+<title>PDF Merge</title>
+<link rel="stylesheet" href="app.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-new" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z M14 3v4h4"/></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z M8 3v6h8V3 M8 21v-7h8v7"/></symbol>
+  <symbol id="i-saveas" viewBox="0 0 24 24"><path d="M5 3h11l3 3v7 M5 3v18h7 M8 3v6h8V3 M15 21l6-6 M18 15h3v3"/></symbol>
+  <symbol id="i-add" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z M12 10v8 M8 14h8"/></symbol>
+  <symbol id="i-blank" viewBox="0 0 24 24"><path d="M6 3h12v18H6z" stroke-dasharray="3 2"/></symbol>
+  <symbol id="i-toc" viewBox="0 0 24 24"><path d="M6 3h12v18H6z M9 8h4 M9 12h6 M9 16h6"/></symbol>
+  <symbol id="i-rotl" viewBox="0 0 24 24"><path d="M4 4v6h6 M5 10a8 8 0 1 1 2 7"/></symbol>
+  <symbol id="i-rotr" viewBox="0 0 24 24"><path d="M20 4v6h-6 M19 10a8 8 0 1 0-2 7"/></symbol>
+  <symbol id="i-del" viewBox="0 0 24 24"><path d="M4 7h16 M9 7V4h6v3 M6 7l1 14h10l1-14 M10 11v6 M14 11v6"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5 M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5 M20 9H10a6 6 0 0 0 0 12h3"/></symbol>
+  <symbol id="i-num" viewBox="0 0 24 24"><path d="M6 3h12v18H6z M10 17h4 M11 13l1-1v5"/></symbol>
+  <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v12 M7 10l5 5 5-5 M4 17v4h16v-4"/></symbol>
+</svg>
+<header class="toolbar">
+  <input id="projName" class="proj-name" maxlength="200" title="Project name (also the PDF title)">
+  <div class="group" data-label="Project">
+    <button data-act="new"><svg class="ic"><use href="#i-new"/></svg><span>New</span></button><button data-act="open"><svg class="ic"><use href="#i-open"/></svg><span>Open</span></button><button data-act="save" title="Ctrl+S"><svg class="ic"><use href="#i-save"/></svg><span>Save</span></button><button data-act="saveas"><svg class="ic"><use href="#i-saveas"/></svg><span>Save as</span></button>
+  </div>
+  <div class="group" data-label="Add">
+    <button data-act="add" title="PDFs or images; you can also drop them on the window" class="accent-soft"><svg class="ic"><use href="#i-add"/></svg><span>Add files</span></button><button data-act="blank"><svg class="ic"><use href="#i-blank"/></svg><span>Blank page</span></button><button data-act="contents" title="Optional: a contents page listing each file (bookmark ticked) with its page number. It is filled in from the final order when you export, so the numbers are always right. Delete it like any page."><svg class="ic"><use href="#i-toc"/></svg><span>Contents page</span></button>
+  </div>
+  <div class="group" data-label="Edit">
+    <button data-act="rotl" title="Rotate left"><svg class="ic"><use href="#i-rotl"/></svg><span>Left</span></button><button data-act="rotr" title="Rotate right"><svg class="ic"><use href="#i-rotr"/></svg><span>Right</span></button><button data-act="del" title="Delete (Del)"><svg class="ic"><use href="#i-del"/></svg><span>Delete</span></button><button data-act="undo" title="Ctrl+Z"><svg class="ic"><use href="#i-undo"/></svg><span>Undo</span></button><button data-act="redo" title="Ctrl+Y"><svg class="ic"><use href="#i-redo"/></svg><span>Redo</span></button>
+  </div>
+  <div class="spacer"></div>
+  <div class="group" data-label="Export">
+    <button data-act="numbers"><svg class="ic"><use href="#i-num"/></svg><span>Page numbers</span></button><button data-act="export" class="primary"><svg class="ic"><use href="#i-export"/></svg><span>Export PDF</span></button>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="arrange">Arrange</button>
+  <button class="tab" data-tab="overview">Overview</button>
+  <label class="size" title="Page size">
+    <span>Size</span>
+    <input id="sizeSlider" type="range" min="1" max="3" step="1" value="2">
+  </label>
+  <form id="gotoForm" class="goto" autocomplete="off">
+    <label for="gotoInput">Go to page</label>
+    <input id="gotoInput" type="number" min="1" step="1" inputmode="numeric" title="Type a page number and press Enter">
+  </form>
+</nav>
+
+<main id="arrangeView">
+  <aside class="files">
+    <h2>Files <span class="hint">(bookmark names)</span></h2>
+    <ol id="items"></ol>
+    <p id="itemsEmpty" class="empty">No files yet. Click <b>+ Add files</b> to add your lab PDFs and the pages you saved from Word.</p>
+  </aside>
+  <section class="pages">
+    <div class="pages-head"><span id="pageCount"></span><span class="hint">Click to select · Ctrl/Shift for more · drag to move · double-click to preview</span></div>
+    <div id="grid" class="grid"></div>
+    <div id="gridEmpty" class="dropzone" data-act-zone="add">
+      <svg class="ic big"><use href="#i-add"/></svg>
+      <b>Drop your lab PDFs here</b>
+      <span>or click to choose files · pages you made in Word: save them as PDF first</span>
+    </div>
+  </section>
+</main>
+
+<main id="overviewView" class="overview" hidden>
+  <div class="ov-head">
+    <span id="ovInfo">The finished manual, exactly as Export will write it.</span>
+    <button id="ovRefresh">Refresh</button>
+  </div>
+  <div id="ovPages" class="ov-pages"></div>
+  <p id="ovEmpty" class="empty" hidden>No pages yet. Add files on the Arrange tab.</p>
+</main>
+
+<footer class="statusbar"><span id="stPages"></span><span id="stFiles"></span><span id="stSaved"></span></footer>
+
+<div id="toast" class="toast" hidden></div>
+
+<div id="overlay" class="overlay" hidden>
+  <div class="dialog viewer" id="dlgPreview" hidden>
+    <div class="viewer-body">
+      <button id="vPrev" class="nav" title="Previous page (←)">◀</button>
+      <img id="previewImg" alt="Page preview">
+      <button id="vNext" class="nav" title="Next page (→)">▶</button>
+    </div>
+    <div class="dlg-actions"><span id="previewLabel"></span>
+      <form id="vGotoForm" class="goto" autocomplete="off"><label for="vGotoInput">Go to</label>
+        <input id="vGotoInput" type="number" min="1" step="1" inputmode="numeric"></form>
+      <button data-close title="Esc">Close</button></div>
+  </div>
+
+  <form class="dialog" id="dlgPassword" hidden>
+    <h3>Password needed</h3>
+    <p id="pwMsg"></p>
+    <input id="pwInput" type="password" autocomplete="off">
+    <div class="dlg-actions"><button type="button" data-close>Skip this file</button><button class="primary">Unlock</button></div>
+  </form>
+
+  <form class="dialog" id="dlgNumbers" hidden>
+    <h3>Page numbers</h3>
+    <label class="row"><input type="checkbox" id="pnEnabled"> Add page numbers</label>
+    <label>Position
+      <select id="pnPosition">
+        <option value="bottom-center">Bottom centre</option>
+        <option value="bottom-right">Bottom right</option>
+        <option value="top-right">Top right</option>
+      </select></label>
+    <label>Format
+      <select id="pnFmt">
+        <option value="Page {n} of {total}">Page 3 of 20</option>
+        <option value="Page {n}">Page 3</option>
+        <option value="{n}">3</option>
+      </select></label>
+    <label>Don't number the first <input type="number" id="pnSkip" min="0" max="9999"> pages (e.g. the title page)</label>
+    <label>First number shown <input type="number" id="pnStart" min="0" max="9999"></label>
+    <div class="dlg-actions"><button type="button" data-close>Cancel</button><button class="primary">Save</button></div>
+  </form>
+
+  <div class="dialog" id="dlgExport" hidden>
+    <h3 id="exTitle">Exported</h3>
+    <p id="exPath" class="path"></p>
+    <p id="exCheck"></p>
+    <ul id="exWarnings"></ul>
+    <div class="dlg-actions"><button data-close>Close</button><button class="primary" id="exOpen">Open PDF</button></div>
+  </div>
+
+  <div class="dialog" id="dlgBusy" hidden><p id="busyMsg">Working…</p></div>
+</div>
+</body>
+</html>

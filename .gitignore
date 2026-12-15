@@ -1,0 +1,20 @@
+# builds and caches
+build/
+dist/
+__pycache__/
+*.pyc
+*.log
+
+# private working notes (kept on this PC only)
+CLAUDE.md
+.claude/
+.superpowers/
+docs/superpowers/
+
+# never commit documents, saved projects (they hold file paths) or keys
+*.pdf
+*.docx
+*.pdfmrg.json
+.env*
+*.pem
+*.key
