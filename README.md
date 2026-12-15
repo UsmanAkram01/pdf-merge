@@ -84,3 +84,12 @@ py -3.15 tools/launch_check.py
 ```
 
 The last two open the real app window, using temporary data only.
+
+## Licence
+
+PDF Merge is licensed under the [GNU Affero General Public License v3.0](LICENSE). You can use, change and share it. If
+you share it or a changed version, include the source code under the same licence. It comes with no warranty.
+
+It uses [PyMuPDF](https://github.com/pymupdf/PyMuPDF), which is also AGPL-3.0. Notices for the other bundled software are
+in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt). PDFs you make with the app are yours: this licence doesn't
+apply to them.
