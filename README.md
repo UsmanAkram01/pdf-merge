@@ -3,6 +3,9 @@
 An offline Windows app that arranges several PDFs, images and blank pages into one document, such as a lab manual,
 and exports it without re-rendering the source pages.
 
+> **Note:** PDF Merge can't edit the content of a PDF yet. You can arrange, rotate, delete and add pages, but you can't
+> change the text or images on them. Content editing may come in a later version.
+
 ## What it does
 
 - Add PDF, PNG and JPG files with a button or by dragging them in from Explorer.
@@ -27,7 +30,8 @@ The app works offline and runs no local server.
 
 **What it doesn't do**
 - It runs on Windows only.
-- It can't edit the text or images on a page, and has no OCR or text search.
+- It can't edit PDF content (the text or images on a page) as of this version.
+- It has no OCR or text search.
 - It doesn't open Word files. Save them as PDF in Word first.
 - It doesn't reduce file size.
 - It has no automatic updates.
