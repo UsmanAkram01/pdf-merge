@@ -29,7 +29,7 @@ The app works offline and runs no local server.
 - **Documents that keep growing:** save the project, add or replace a file later, and export again.
 - **Private documents:** merge files without uploading them to a website.
 
-## Limitations in v0.1.1
+## Limitations in v0.1.2
 
 **What it doesn't do**
 - It runs on Windows only.
@@ -50,7 +50,7 @@ The app works offline and runs no local server.
 - Projects store file paths, not copies. If you move or rename a source file, you need to locate it again.
 
 **Not tested yet**
-- PCs other than the one it was built on.
+- It has been tried on only two PCs so far.
 - Real password-protected PDFs (only small generated ones) and documents over 200 pages.
 
 ## Download
@@ -58,6 +58,9 @@ The app works offline and runs no local server.
 Get the zip from the [latest release](https://github.com/UsmanAkram01/pdf-merge/releases/latest), extract all of it,
 and run `PDF Merge.exe`. Python is not needed. Windows may show a SmartScreen warning because the app is unsigned:
 choose **More info**, then **Run anyway**.
+
+If it says one of its files is missing, blocked or damaged, an antivirus may have removed it: check the
+antivirus quarantine, then extract a fresh copy of the zip into a new folder.
 
 ## Run from source
 
